@@ -1,0 +1,9 @@
+export type ScoreInput={currentHeldCount:number;holdingDays:(number|null)[];confirmedSaleCount:number;currentlyListedCount:number;noListingDays:number};
+const clamp=(v:number,min:number,max:number)=>Math.min(max,Math.max(min,v));
+export function holdingsPoints(count:number){if(count<=0)return 0;let p=60;p+=Math.max(0,Math.min(count,4)-1)*20;p+=Math.max(0,Math.min(count,9)-4)*14;p+=Math.max(0,Math.min(count,19)-9)*8;p+=Math.max(0,Math.min(count,49)-19)*3;p+=Math.max(0,count-49);return Math.min(400,Math.round(p));}
+export function loyaltyPoints(days:(number|null)[],held=days.length){if(held<=0)return 0;const sum=days.reduce<number>((a,d)=>a+clamp(d??0,0,365),0);return clamp(Math.round(300*(sum/held)/365),0,300);}
+export function salesPoints(held:number,sold:number){return held<=0?0:clamp(Math.round(150*held/(held+Math.max(0,sold))),0,150);}
+export function unlistedPoints(held:number,listed:number){return held<=0?0:clamp(Math.round(75*(1-clamp(listed,0,held)/held)),0,75);}
+export function streakPoints(listed:number,days:number){return listed>0?0:clamp(Math.round(75*clamp(days,0,180)/180),0,75);}
+export function calculateScore(i:ScoreInput){if(i.currentHeldCount<=0)return {holdingsPoints:0,loyaltyPoints:0,salesPoints:0,unlistedPoints:0,streakPoints:0,totalScore:0};const parts={holdingsPoints:holdingsPoints(i.currentHeldCount),loyaltyPoints:loyaltyPoints(i.holdingDays,i.currentHeldCount),salesPoints:salesPoints(i.currentHeldCount,i.confirmedSaleCount),unlistedPoints:unlistedPoints(i.currentHeldCount,i.currentlyListedCount),streakPoints:streakPoints(i.currentlyListedCount,i.noListingDays)};return {...parts,totalScore:clamp(Object.values(parts).reduce((a,b)=>a+b,0),0,1000)};}
+export function holderTitle(n:number){return n>=100?'Squig Infestation':n>=50?'Floor-Devouring Freak':n>=20?'Terminally Reloaded':n>=10?'Certified Squig Addict':n>=5?'Reloaded Hoarder':n>=1?'Reloaded Holder':'';}

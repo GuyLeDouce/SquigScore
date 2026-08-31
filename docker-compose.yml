@@ -1,0 +1,7 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: uglyscore, POSTGRES_PASSWORD: uglyscore, POSTGRES_DB: uglyscore }
+    ports: ["5432:5432"]
+    volumes: ["uglyscore_pg:/var/lib/postgresql/data"]
+volumes: { uglyscore_pg: {} }

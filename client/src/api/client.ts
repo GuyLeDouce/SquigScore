@@ -1,0 +1,4 @@
+import { z } from 'zod';
+export async function api<T>(path:string,schema:z.ZodType<T>,init?:RequestInit){const r=await fetch(`/api${path}`,{...init,headers:{'content-type':'application/json',...init?.headers}});const body=await r.json();if(!r.ok)throw new Error(body.error?.message??'Request failed');return schema.parse(body).data;}
+export const collectorSchema=z.object({publicSlug:z.string(),displayName:z.string(),rank:z.number(),rankMovement:z.number(),currentHeldCount:z.number(),currentlyListedCount:z.number(),soldCountLifetime:z.number(),averageHoldDays:z.number(),noListingDays:z.number(),noListingStreakSource:z.string(),holderTitle:z.string(),totalScore:z.number(),scoreStatus:z.string(),components:z.record(z.number()).optional(),wallets:z.array(z.string()).optional(),tokens:z.array(z.any()).optional(),history:z.array(z.any()).optional()});
+export type Collector=z.infer<typeof collectorSchema>;

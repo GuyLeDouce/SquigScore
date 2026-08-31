@@ -1,0 +1,5 @@
+export type Transfer={tokenId:string;txHash:string;logIndex:number;blockNumber:number;timestamp:Date;from:string;to:string};
+const ZERO='0x0000000000000000000000000000000000000000', DEAD='0x000000000000000000000000000000000000dead';
+export function dedupeTransfers(rows:Transfer[]){const seen=new Set<string>();return rows.filter(x=>{const k=`${x.txHash}:${x.logIndex}`;if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>a.blockNumber-b.blockNumber||a.logIndex-b.logIndex);}
+export function rebuildOwnership(rows:Transfer[]){const owners=new Map<string,Transfer>();for(const e of dedupeTransfers(rows)){if(e.to===ZERO||e.to===DEAD)owners.delete(e.tokenId);else owners.set(e.tokenId,e);}return owners;}
+export function continuousAcquisition(tokenRows:Transfer[],collectorWallets:Set<string>,owner:string){if(!collectorWallets.has(owner))return null;const rows=dedupeTransfers(tokenRows).filter(x=>x.tokenId===tokenRows[0]?.tokenId);let current=owner;for(let i=rows.length-1;i>=0;i--){const e=rows[i]!;if(e.to!==current)continue;if(!collectorWallets.has(e.from))return e.timestamp;current=e.from;}return null;}
