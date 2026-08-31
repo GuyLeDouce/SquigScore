@@ -26,8 +26,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env) {
   if (!/^0x[0-9a-f]{40}$/.test(contract)) throw new Error('Invalid collection contract');
   if (value.NODE_ENV === 'production' && value.DEMO_MODE && !value.ALLOW_PRODUCTION_DEMO) throw new Error('DEMO_MODE is forbidden in production');
   if (value.NODE_ENV === 'production' && !value.DEMO_MODE) {
-    for (const key of ['DATABASE_URL','GUILD_ID','OPENSEA_API_KEY'] as const) if (!value[key]) throw new Error(`${key} is required in production`);
-    if (!(value.UGLYBOT_HOLDERS_DATABASE_URL ?? value.DATABASE_URL_HOLDERS)) throw new Error('UGLYBOT_HOLDERS_DATABASE_URL is required in production');
+    for (const key of ['DATABASE_URL','OPENSEA_API_KEY'] as const) if (!value[key]) throw new Error(`${key} is required in production`);
     if (!(value.ETH_RPC_URL ?? value.ALCHEMY_RPC_URL ?? value.ALCHEMY_API_KEY)) throw new Error('Ethereum RPC configuration is required');
   }
   return { ...value, contract, sourceDatabaseUrl: value.UGLYBOT_HOLDERS_DATABASE_URL ?? value.DATABASE_URL_HOLDERS,
