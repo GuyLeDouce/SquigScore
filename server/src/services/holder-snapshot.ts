@@ -30,7 +30,7 @@ export async function syncHolderSnapshot(pool: pg.Pool, config: Config) {
   await transaction(pool, async (client) => {
     for (const address of owners) {
       const collector = await client.query<{ id: string }>(`INSERT INTO collectors(guild_id,discord_id,excluded) VALUES('wallet-holders',$1,$2) ON CONFLICT(guild_id,discord_id) DO UPDATE SET active=true,last_seen_at=now(),updated_at=now(),excluded=EXCLUDED.excluded RETURNING id`, [address, config.excludedWallets.has(address)]);
-      await client.query(`INSERT INTO collector_wallets(collector_id,wallet_address,verified,active) VALUES($1,$2,true,true) ON CONFLICT(wallet_address) DO UPDATE SET collector_id=EXCLUDED.collector_id,verified=true,active=true,last_seen_at=now(),became_inactive_at=null`, [collector.rows[0]!.id, address]);
+      await client.query(`INSERT INTO collector_wallets(collector_id,wallet_address,verified,active) VALUES($1,$2,true,true) ON CONFLICT(wallet_address) DO UPDATE SET verified=true,active=true,last_seen_at=now(),became_inactive_at=null`, [collector.rows[0]!.id, address]);
     }
     await client.query(`UPDATE collectors SET active=false WHERE guild_id='wallet-holders' AND NOT(discord_id=ANY($1::text[]))`, [[...owners]]);
     await client.query(`UPDATE collector_wallets SET active=false,became_inactive_at=coalesce(became_inactive_at,now()) WHERE NOT(wallet_address=ANY($1::text[]))`, [[...owners]]);

@@ -11,7 +11,7 @@ const jobs = pools ? createJobs(pools, config) : undefined;
 const app = createApp(config, pools?.app, (name) => jobs!.run(name));
 const server = app.listen(config.PORT, '0.0.0.0', () => {
   console.log(JSON.stringify({ level: 'info', message: 'server listening', port: config.PORT, mode: config.DEMO_MODE ? 'demo' : 'production' }));
-  if (jobs) setImmediate(() => void jobs.run('identity').then(() => jobs.run('scores')).catch(console.error));
+  if (jobs) setImmediate(() => void jobs.run('identity').then(() => jobs.run('listings')).then(() => jobs.run('scores')).catch(console.error));
 });
 const stopScheduler = jobs ? startScheduler(jobs, config) : () => {};
 async function shutdown() {
